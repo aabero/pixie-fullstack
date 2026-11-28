@@ -294,3 +294,53 @@
 - Deviations from the design: none. No source changes; config needed no fix.
 - Tests: `uv run pytest tests/unit tests/property tests/integration`: 141 passed, 1 skipped.
 - Follow-ups: the "no override in the execution request" check against the worker request builder is deferred. The builder does not exist yet; task 6.5 (Worker), on the adapter from task 8.1, owns it. A placeholder test skips until `pixie_runtime.worker` exists. Nothing committed.
+## Task 5.1 - Implement redaction and leak detection (2026-11-28)
+- Status: done
+- Spec: pixie-phase0-runtime
+- Requirements: 15.2, 15.5, 15.6
+- What changed: new `src/pixie_runtime/redaction.py` with `Redactor` (literal, URL (`quote`, `quote_plus`) and base64 (standard and URL-safe, padded or not) forms replaced by `[REDACTED:key]`, longest form first, idempotent), `Redactor.find_leaks` and `guard` (rescan for configured forms and a few well-known token shapes; a hit calls `on_leak` and raises `LeakBlocked`, which carries sink and key names only), `Redactor.from_secrets` (uses `Secrets.values_for_redaction`), and `RedactingFilter` (message, args and traceback; a leaking record is replaced by a fixed notice). New `tests/unit/test_redaction.py` (15 cases incl. a Store round trip of the Event).
+- Decisions: added `repo.record_credential_leak_blocked` (and `EVENT_CREDENTIAL_LEAK_BLOCKED`) because no Store function inserted a free-standing Event; payload is `{"sink", "keys"}` only. Token-shape list (OpenAI-style, GitHub, AWS key id, Slack, bearer) is my choice; the design only says "well-known token shapes". 15.6 (missing credential) is already handled by `Secrets.require`/`MissingSecretError` in config.py; no change.
+- Deviations from the design: none.
+- Tests: `uv run pytest tests/unit tests/property tests/integration`: 157 passed, 1 skipped. Synthetic values only; no real secrets read.
+- Follow-ups: wiring the Redactor into each sink (prompt builder, event persistence, summaries, notifications, RPC, `logging` setup) belongs to later tasks. Property 22 (task 5.5) not written. Nothing committed.
+## Task 5.2 - Implement the adapter protocol, capability record and event mapper (2026-11-28)
+- Status: done
+- Spec: pixie-phase0-runtime
+- Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7; Decisions D2, 17b-2, 17b-3, 17b-10, 17b-11
+- What changed: new `src/pixie_runtime/adapter/{__init__,base,mapper}.py` and `tests/unit/test_adapter_base_mapper.py` (15 cases). `base.py`: `CodexAdapter` Protocol (design signature, incl. `answer_approval`), `AdapterCapabilities` (all flags false, `instruction_injection` "none", `from_mapping` ignores unknown keys and non-`True` values), `SPIKE_CAPABILITIES` from report section 15, `ExecutionRequest`, `SandboxSpec` (with `read_roots`), `BackendRefs` (`pid`, `pid_start` optional), event kinds, `RefsReporter` (an `on_refs` failure raises `RefsPersistenceError`, later submissions raise `AttemptEnded`). `mapper.py`: `map_raw_event` (total: supported, `unmapped{raw_type}`, `parse_failure` with payload cut to 10,000 chars), Codex app-server wire-string table, `AttemptEventQueue` (ordered per-attempt queue with `seq`, receipt time from the injected Clock, `delivery_lag`).
+- Spike outcome relied on: report section 15 flags (backend A) plus the task 3.1 addendum. `output_schema` and `backend_pid_report` are false (not verified). The 3.1 gate did not apply: 3.1 is done, and the Operator chose a direct app-server client with a Runtime-owned read loop, so `answer_approval` and `request_cancel` are in the interface as designed.
+- Decisions: the mapper does not call the Redactor; the design places redaction at persistence and notification sinks. The 1 s delivery bound is exposed as `DELIVERY_DEADLINE_SECONDS` and `delivery_lag`; no timer enforces it (enqueue is synchronous). `Decision` is `accept | decline` only, with no default. Table field names (`delta`, `command`, ...) are from the spike notes, not from a schema.
+- Deviations from the design: none. No fake adapter built (not in the task text).
+- Tests: `uv run pytest tests/unit tests/property tests/integration`: 174 passed, 1 skipped.
+- Follow-ups: the follow-up approvals spike (waits >240 s, file-change approvals, network after accept) is not recorded as done; it affects task 8.1 behavior, not this interface. Table entries for `item/*` command, file-change and tool events are left unmapped until 8.1 has real payloads. Nothing committed.
+## Task 5.3 - Implement the fake adapter (2026-11-28)
+- Status: done
+- Spec: pixie-phase0-runtime
+- Requirements: 19.8, 2.5, 2.6
+- What changed: new `src/pixie_runtime/adapter/fake.py` (`FakeAdapter`, script steps `Emit` and `AwaitApproval`) and `tests/unit/test_fake_adapter.py` (9 example tests). The fake implements the full `CodexAdapter` protocol including `answer_approval` and `request_cancel`. Scripted events arrive in order with `seq` and Clock receipt time; an approval step blocks until answered; `ignore_cancel` makes `request_cancel` a no-op; `liveness`, `alive`, `auth_status`, `models` and `capabilities` are plain settable attributes; `fail_refs_on_call` (1 = thread ref, 2 = turn ref) injects an `on_refs` failure through `RefsReporter`.
+- Decisions: a failure on the thread ref makes `submit` raise `RefsPersistenceError` with nothing started; a failure on the turn ref emits one `error` event and the result is `failed` with category `refs_persistence`. An honoured cancel emits `cancel_acknowledged` and ends `interrupted`. Declined approvals do not stop the script; tests read `decisions`. The only awaits on the loop are `asyncio.sleep(0)` yields, not timed sleeps.
+- Deviations from the design: none. The protocol was sufficient; no new interface members.
+- Tests: `uv run pytest tests/unit tests/property tests/integration`: 183 passed, 1 skipped.
+- Follow-ups: none. Nothing committed.
+
+## Task 5.5 - Write property test for redaction and leak blocking (2026-11-28)
+
+- Status: done
+- Spec: pixie-phase0-runtime
+- Requirements: 15.2, 15.5 (Property 22)
+- What changed: new `tests/property/test_redaction_property.py` with three Hypothesis tests (200, 200 and 100 examples). They check that redacted output holds no literal, URL-encoded or base64 form of any synthetic credential, that redaction is idempotent and agrees with `guard`, that an unconfigured token-shaped string makes `guard` raise `LeakBlocked` and call `on_leak` with no value in the error, and that `RedactingFilter` emits no credential and records a `log` leak.
+- Decisions: secrets are synthetic and prefixed `SYN~`, and filler text excludes `S` and `~`, so removal cannot splice a new occurrence.
+- Deviations from the design: none. No bug found in `redaction.py`; no source change.
+- Tests: `uv run pytest tests/unit tests/property tests/integration`: 188 passed, 1 skipped.
+- Follow-ups: none. Nothing committed.
+
+## Task 5.4 - Write property test for event mapping (2026-11-28)
+
+- Status: done
+- Spec: pixie-phase0-runtime
+- Requirements: 2.2, 2.3, 2.4 (Property 11)
+- What changed: added `tests/property/test_event_mapping_property.py`. Two Hypothesis tests (200 and 100 examples) over mixed supported, unsupported and malformed raw events. The first checks totality, one event per input, expected kind, `unmapped` carrying the raw type, `parse_failure` payload at most 10,000 chars, and that input is not mutated. The second pushes through `AttemptEventQueue` with an injected tick Clock and checks delivery order, sequence numbers and non-decreasing receipt times.
+- Decisions: "Task State unchanged" is checked as input non-mutation, because the mapper has no access to Task State.
+- Deviations from the design: none. No mapper bug found; no source changes.
+- Tests: `uv run pytest tests/unit tests/property tests/integration`: 188 passed, 1 skipped.
+- Follow-ups: none. Nothing committed.

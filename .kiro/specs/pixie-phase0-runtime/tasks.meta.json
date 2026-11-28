@@ -7,6 +7,10 @@
     "4.7 Write property test for transition atomicity": {
       "status": "passed",
       "lastRunTimestamp": 1795880471038
+    },
+    "5.4 Write property test for event mapping": {
+      "status": "passed",
+      "lastRunTimestamp": 1795886170172
     }
   },
   "executionHistory": {
@@ -315,6 +319,73 @@
         "executionId": "cef17dae-d863-4bdd-a6bf-ad77520a5398",
         "chatSessionId": "sess_4622c585-5e16-4b9e-9e2e-a7bc8fc92ebe",
         "timestamp": 1795881859616
+      }
+    ],
+    "5.1 Implement redaction and leak detection": [
+      {
+        "executionId": "7574e854-453f-4090-8435-8b8e90b5b172",
+        "chatSessionId": "sess_379f6d84-232e-4eea-a41e-f797c665a7f0",
+        "timestamp": 1795882632323
+      },
+      {
+        "executionId": "7574e854-453f-4090-8435-8b8e90b5b172",
+        "chatSessionId": "sess_379f6d84-232e-4eea-a41e-f797c665a7f0",
+        "timestamp": 1795883051842
+      }
+    ],
+    "5.2 Implement the adapter protocol, capability record and event mapper": [
+      {
+        "executionId": "8c86a276-e9e4-4aec-9e2e-e0b8d9308777",
+        "chatSessionId": "sess_149826fc-22db-4b03-a9f0-90c34567dcf9",
+        "timestamp": 1795883314851
+      },
+      {
+        "executionId": "8c86a276-e9e4-4aec-9e2e-e0b8d9308777",
+        "chatSessionId": "sess_149826fc-22db-4b03-a9f0-90c34567dcf9",
+        "timestamp": 1795885676943
+      }
+    ],
+    "5.3 Implement the fake adapter": [
+      {
+        "executionId": "ffd4d470-4d31-4a56-85b0-e46adda18778",
+        "chatSessionId": "sess_149826fc-22db-4b03-a9f0-90c34567dcf9",
+        "timestamp": 1795885727409
+      },
+      {
+        "executionId": "ffd4d470-4d31-4a56-85b0-e46adda18778",
+        "chatSessionId": "sess_149826fc-22db-4b03-a9f0-90c34567dcf9",
+        "timestamp": 1795885923716
+      }
+    ],
+    "5.4 Write property test for event mapping": [
+      {
+        "executionId": "0fb76c9c-8577-46f7-89c4-b17f01dbaa83",
+        "chatSessionId": "sess_149826fc-22db-4b03-a9f0-90c34567dcf9",
+        "timestamp": 1795886048881
+      },
+      {
+        "executionId": "0fb76c9c-8577-46f7-89c4-b17f01dbaa83",
+        "chatSessionId": "sess_149826fc-22db-4b03-a9f0-90c34567dcf9",
+        "timestamp": 1795886182184
+      }
+    ],
+    "5.5 Write property test for redaction and leak blocking": [
+      {
+        "executionId": "0fb76c9c-8577-46f7-89c4-b17f01dbaa83",
+        "chatSessionId": "sess_149826fc-22db-4b03-a9f0-90c34567dcf9",
+        "timestamp": 1795886049011
+      },
+      {
+        "executionId": "0fb76c9c-8577-46f7-89c4-b17f01dbaa83",
+        "chatSessionId": "sess_149826fc-22db-4b03-a9f0-90c34567dcf9",
+        "timestamp": 1795886182619
+      }
+    ],
+    "5. Redaction and adapter interface": [
+      {
+        "executionId": "0fb76c9c-8577-46f7-89c4-b17f01dbaa83",
+        "chatSessionId": "sess_149826fc-22db-4b03-a9f0-90c34567dcf9",
+        "timestamp": 1795886182673
       }
     ]
   }

@@ -127,11 +127,11 @@ Tasks marked **SPIKE-DEPENDENT** rely on the outcome of the spike (D2 interface,
     - Unknown key, out-of-range value and unsupported model are rejected naming the key; unset model and effort produce an execution request with no override (checked against the worker request builder once it exists); static check that no model identifier appears in the source.
     - **Validates: Requirements 2.11**
 
-- [ ] 5. Redaction and adapter interface
-  - [ ] 5.1 Implement redaction and leak detection
+- [x] 5. Redaction and adapter interface
+  - [x] 5.1 Implement redaction and leak detection
     - `redaction.py`: replace configured credential values and URL/base64 encodings with a placeholder, idempotent; leak detector rescans and on a hit discards the output and records `credential_leak_blocked` without the value; logging filter.
     - _Requirements: 15.2, 15.5, 15.6_
-  - [ ] 5.2 Implement the adapter protocol, capability record and event mapper
+  - [x] 5.2 Implement the adapter protocol, capability record and event mapper
     - `adapter/base.py`: `CodexAdapter` protocol, `AdapterCapabilities`, `ExecutionRequest`, `SandboxSpec`, `BackendRefs`, Application_Event kinds; `adapter/mapper.py`: table-driven total mapping (supported, `unmapped` with raw type, `parse_failure` with payload truncated to 10,000 characters), ordered per-attempt delivery within 1 s.
     - Callers reference no Codex or Claude type; `on_refs` persistence failure ends the attempt with no further submissions.
     - The capability flags are those named in the spike report (**SPIKE-DEPENDENT**, D2; unknown flags default to false so the system fails closed).
@@ -139,13 +139,13 @@ Tasks marked **SPIKE-DEPENDENT** rely on the outcome of the spike (D2 interface,
     - Operator decision (17b-3): add `read_roots` to `SandboxSpec`; confinement uses named permission profiles; the Codex binary directory is listed as readable.
     - Note (17b-11): `BackendRefs.pid` and `BackendRefs.pid_start` must be nullable/optional in the adapter interface, because 17b-11 (backend pid report and `output_schema`) is deferred to task 8.1. The interface must work with both flags absent.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7_
-  - [ ] 5.3 Implement the fake adapter
+  - [x] 5.3 Implement the fake adapter
     - `adapter/fake.py`: scripted events, blockable approvals, ignorable cancellation, configurable liveness, all capability flags settable, injectable `on_refs` failure.
     - _Requirements: 19.8, 2.5, 2.6_
-  - [ ]* 5.4 Write property test for event mapping
+  - [x] 5.4 Write property test for event mapping
     - **Property 11: Adapter event mapping is total and ordered**
     - **Validates: Requirements 2.2, 2.3, 2.4**
-  - [ ]* 5.5 Write property test for redaction and leak blocking
+  - [x] 5.5 Write property test for redaction and leak blocking
     - **Property 22: Redaction and leak blocking**
     - **Validates: Requirements 15.2, 15.5**
 
@@ -186,28 +186,28 @@ Tasks marked **SPIKE-DEPENDENT** rely on the outcome of the spike (D2 interface,
   - [ ] 6.9 Wire and verify the end-to-end slice with the fake adapter
     - Integration test: start the Runtime, chat `/task`, receive confirmation with identifier, close the client, the Worker executes, reconnect, see the unread Result, ask about it in chat; assert the Task survived the disconnect and appears in both chat and `pixie tasks show`.
     - _Requirements: 10.4, 12.2, 13.3, 19.5_
-  - [ ]* 6.10 Write property test for task creation validation
+  - [ ] 6.10 Write property test for task creation validation
     - **Property 27: Task creation validation**
     - **Validates: Requirements 8.1**
-  - [ ]* 6.11 Write property test for chat-to-task registration integrity
+  - [ ] 6.11 Write property test for chat-to-task registration integrity
     - **Property 16: Chat-to-task registration integrity**
     - **Validates: Requirements 12.1, 12.2, 12.3, 12.4, 12.6, 12.7, 12.8, 13.4**
-  - [ ]* 6.12 Write property test for turn ordering and client detachment
+  - [ ] 6.12 Write property test for turn ordering and client detachment
     - **Property 28: Conversation turn ordering and client detachment**
     - **Validates: Requirements 10.4, 11.8, 13.3, 20.4**
-  - [ ]* 6.13 Write property test for unread results
+  - [ ] 6.13 Write property test for unread results
     - **Property 29: Unread results**
     - **Validates: Requirements 11.12**
-  - [ ]* 6.14 Write test for voice operations rejection
+  - [ ] 6.14 Write test for voice operations rejection
     - **Property 31: Voice operations are rejected without side effects**
     - **Validates: Requirements 20.7**
-  - [ ]* 6.15 Write test for instruction presence and isolation
+  - [ ] 6.15 Write test for instruction presence and isolation
     - **Property 25: Instruction presence and isolation**
     - **Validates: Requirements 3.2, 3.16**
-  - [ ]* 6.16 Write unit tests for Task_CLI and Chat_Client
+  - [ ] 6.16 Write unit tests for Task_CLI and Chat_Client
     - Connect-time limits, unreachable error, queued indicator, streaming, resume offer, update rendering, 1,000-Task read under 2 s, mutation exit codes, empty list, unknown id.
     - _Requirements: 11.1, 11.2, 11.9, 11.10, 11.11, 13.1, 13.5, 13.6, 13.8_
-  - [ ]* 6.17 Write test for Task context minimality and thread-as-context
+  - [ ] 6.17 Write test for Task context minimality and thread-as-context
     - **Property 26: Task context minimality and thread-as-context**
     - **Validates: Requirements 2.10, 3.9**
 
@@ -277,28 +277,28 @@ Tasks marked **SPIKE-DEPENDENT** rely on the outcome of the spike (D2 interface,
     - **SPIKE-DEPENDENT (D2):** if a profile cannot be enforced the test asserts the fail-closed refusal instead.
     - Operator decision (17b-5): the canary runs at worker start and through `pixie doctor --probe`. The worker-start canary also makes one delegation call (17b-6) to detect a version change that breaks `default_tools_approval_mode`.
     - _Requirements: 8.14, 8.12, 8.13, 19.2_
-  - [ ]* 10.7 Write property test for permission planning fails closed
+  - [ ] 10.7 Write property test for permission planning fails closed
     - **Property 13: Permission planning fails closed**
     - **Validates: Requirements 8.10, 8.11, 8.12, 8.13**
-  - [ ]* 10.8 Write property test for path confinement
+  - [ ] 10.8 Write property test for path confinement
     - **Property 15: Path confinement**
     - **Validates: Requirements 8.2, 8.17**
-  - [ ]* 10.9 Write property test for approval binding
+  - [ ] 10.9 Write property test for approval binding
     - **Property 12: Approval binding**
     - **Validates: Requirements 8.3, 8.4, 8.5, 8.6, 8.9**
-  - [ ]* 10.10 Write property test for the single execution slot
+  - [ ] 10.10 Write property test for the single execution slot
     - **Property 8: Single execution slot**
     - **Validates: Requirements 7.1, 7.11, 8.15**
-  - [ ]* 10.11 Write property test for timeout accounting
+  - [ ] 10.11 Write property test for timeout accounting
     - **Property 10: Timeout accounting**
     - **Validates: Requirements 7.3**
-  - [ ]* 10.12 Write property test for cancellation
+  - [ ] 10.12 Write property test for cancellation
     - **Property 14: Cancellation as request and acknowledgment**
     - **Validates: Requirements 5.3, 5.4, 5.5, 5.10, 5.11, 10.6, 10.7**
-  - [ ]* 10.13 Write property test for recovery policy and idempotency
+  - [ ] 10.13 Write property test for recovery policy and idempotency
     - **Property 9: Recovery policy and idempotency**
     - **Validates: Requirements 5.12, 7.4, 7.5, 7.6, 7.7, 7.11, 7.12**
-  - [ ]* 10.14 Write property test for replay safety of recorded side effects
+  - [ ] 10.14 Write property test for replay safety of recorded side effects
     - **Property 33: Replay safety of recorded side effects**
     - Include a fake Runtime tool write (stand-in for `vault_append`) with a crash injected at each point.
     - Operator ruling: assert the design behavior, not the literal text of 5.9. A persistent network failure with a recorded possible external action ends `blocked` with a `retry_review` Approval (consistent with 7.6), never an automatic retry or plain `failed`.
@@ -324,13 +324,13 @@ Tasks marked **SPIKE-DEPENDENT** rely on the outcome of the spike (D2 interface,
   - [ ] 12.5 Wire preferences into prompt assembly
     - Inject the extracted preferences block (labelled as style hints) into the first prompt of each new Task execution; no other Vault content.
     - _Requirements: 3.4, 3.13_
-  - [ ]* 12.6 Write property test for Vault preference extraction
+  - [ ] 12.6 Write property test for Vault preference extraction
     - **Property 18: Vault preference extraction**
     - **Validates: Requirements 3.4, 3.5, 3.13**
-  - [ ]* 12.7 Write property test for Vault write serialization and protection
+  - [ ] 12.7 Write property test for Vault write serialization and protection
     - **Property 19: Vault write serialisation and protection**
     - **Validates: Requirements 3.7, 3.8, 3.14**
-  - [ ]* 12.8 Write the Vault template contract and installed-text checks
+  - [ ] 12.8 Write the Vault template contract and installed-text checks
     - Example tests: required heading set, absence of fill-in markers, interview block, boot-file reference, Obsidian instructions and interactive-only phrases in installed templates and `templates/agent/AGENTS.md`.
     - _Requirements: 3.10, 3.17_
 
@@ -352,20 +352,20 @@ Tasks marked **SPIKE-DEPENDENT** rely on the outcome of the spike (D2 interface,
   - [ ] 14.4 Add schedule commands to the Task_CLI and Chat_Client
     - `pixie schedule list|add|update|trigger`, chat `/schedule /confirm [P-n] /proposals /discard P-n`; previews show cron, IANA zone, next three run times (one for one-off), proposal id and expiry; acceptance message repeats the interpretation.
     - _Requirements: 12.5, 12.6, 13.1, 13.2, 6.16_
-  - [ ]* 14.5 Write property test for cron next-due invariants
+  - [ ] 14.5 Write property test for cron next-due invariants
     - **Property 6: Cron next-due invariants across time zones**
     - Operator decision (cron): Property 6 is "a repeated local time fires exactly once". The test must cover wildcard-hour expressions across the America/New_York 2026-11-01 overlap and assert that an hourly wildcard fires 24 times on that 25-hour day.
     - **Validates: Requirements 6.1, 6.2**
-  - [ ]* 14.6 Write property test for occurrence idempotency
+  - [ ] 14.6 Write property test for occurrence idempotency
     - **Property 5: Occurrence idempotency**
     - **Validates: Requirements 6.4, 6.5**
-  - [ ]* 14.7 Write property test for missed-run policies
+  - [ ] 14.7 Write property test for missed-run policies
     - **Property 7: Missed-run policies**
     - **Validates: Requirements 6.6**
-  - [ ]* 14.8 Write property test for the schedule proposal lifecycle
+  - [ ] 14.8 Write property test for the schedule proposal lifecycle
     - **Property 32: Schedule proposal lifecycle**
     - **Validates: Requirements 6.11, 6.12, 6.13, 6.14, 6.15, 6.16, 12.5**
-  - [ ]* 14.9 Write test for schedule preview correctness
+  - [ ] 14.9 Write test for schedule preview correctness
     - **Property 17: Schedule preview correctness**
     - **Validates: Requirements 12.5**
 
@@ -379,10 +379,10 @@ Tasks marked **SPIKE-DEPENDENT** rely on the outcome of the spike (D2 interface,
   - [ ] 16.2 Wire Delivery into the Worker
     - After the Result commit only (never when persistence failed), create the Delivery; failure leaves Result and Task State unchanged; delivery status shown in `results` output after restart.
     - _Requirements: 14.1, 14.2, 14.4, 14.6_
-  - [ ]* 16.3 Write property test for result-before-delivery
+  - [ ] 16.3 Write property test for result-before-delivery
     - **Property 20: Result before delivery, and delivery failure is harmless**
     - **Validates: Requirements 14.1, 14.2, 14.4**
-  - [ ]* 16.4 Write test for notification payload bounds
+  - [ ] 16.4 Write test for notification payload bounds
     - **Property 21: Notification payload bounds**
     - **Validates: Requirements 14.5**
 
@@ -412,13 +412,13 @@ Tasks marked **SPIKE-DEPENDENT** rely on the outcome of the spike (D2 interface,
   - [ ] 17.5 Wire the offline tools into the `pixie` entry point
     - Add `pixie migrate`, `pixie doctor`, `pixie setup`, `pixie update` to the CLI entry point as Offline_Tools that never use the Runtime socket except the Doctor's read-only status calls.
     - _Requirements: 13.9, 4.2, 16.1, 16.6, 17.3_
-  - [ ]* 17.6 Write property test for setup idempotency and preservation
+  - [ ] 17.6 Write property test for setup idempotency and preservation
     - **Property 23: Setup idempotency and preservation**
     - **Validates: Requirements 3.6, 3.12, 16.4, 16.5, 16.11, 17.5, 18.7**
-  - [ ]* 17.7 Write property test for Doctor reporting
+  - [ ] 17.7 Write property test for Doctor reporting
     - **Property 30: Doctor reports every check**
     - **Validates: Requirements 13.9, 16.6, 16.7**
-  - [ ]* 17.8 Write unit tests for setup, unit file and update
+  - [ ] 17.8 Write unit tests for setup, unit file and update
     - Prerequisite failure leaves the tree unchanged, uv-missing stop, non-silent lingering prompt, rendered unit snapshot with absolute paths and restart-mechanism fallback, manifest content, Codex_Home mode repair, update against local bare repositories (confirmation, decline, ordered steps, failure message).
     - Doctor during update (Operator ruling, D33): the first Doctor run with the service stopped does not stop the update when only check 1 fails; a failure of any other check stops the update before the restart; the second Doctor run after the restart gives the reported outcome.
     - _Requirements: 9.1, 9.4, 9.7, 16.3, 16.8, 16.13, 17.2, 17.3, 17.6, 2.12_
@@ -443,7 +443,7 @@ Tasks marked **SPIKE-DEPENDENT** rely on the outcome of the spike (D2 interface,
     - `docs/operations.md`: exact start/stop/restart/status/log commands with expected results, restart-delay mechanism in use with delay values and observed systemd version, lingering and suspend caveats, update and manual recovery procedure, end-to-end scenario as ordered steps with command and expected result.
     - Operator decision (Python pin): use 3.14.4 in commands and paths; note the system `/usr/bin/python3.14` versus uv download distinction.
     - _Requirements: 9.6, 9.8, 9.9, 9.14, 17.3, 17.6, 19.4_
-  - [ ]* 19.5 Write static and repository checks
+  - [ ] 19.5 Write static and repository checks
     - Example tests: no audio modules or dependencies, no hardcoded model identifier, no reading of Codex credential files, clients import only `client.py`, no tracked credential values, `.gitignore` covers an in-repo Runtime_Home, no Obsidian paths, no legacy-backend references outside `legacy/` and attribution, launchers never control the Runtime, LICENSE identical to the git blob, legacy originals identical to history.
     - _Requirements: 20.6, 2.11, 2.8, 10.3, 20.1, 15.1, 15.3, 15.4, 16.9, 18.3, 18.4, 18.5, 18.6, 18.10_
   - [ ] 19.6 Create the verification procedure and record

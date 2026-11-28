@@ -13,6 +13,7 @@ from pixie_runtime.lifecycle import TERMINAL_STATES, check_transition
 from pixie_runtime.store import Store, StoreError
 
 EVENT_STATE_CHANGED = "state_changed"
+EVENT_CREDENTIAL_LEAK_BLOCKED = "credential_leak_blocked"
 
 
 class TaskNotFound(StoreError):
@@ -78,6 +79,32 @@ def apply_transition(
         ),
     )
     return int(cur.lastrowid)
+
+
+def record_credential_leak_blocked(
+    store: Store,
+    clock: Clock,
+    sink: str,
+    keys: tuple[str, ...] = (),
+    *,
+    task_id: int | None = None,
+    attempt_id: int | None = None,
+    conversation_id: int | None = None,
+    deadline: float | None = None,
+) -> int:
+    """Record a `credential_leak_blocked` Event. The payload holds the sink and key names only."""
+    now_ms = epoch_ms(clock)
+    body = json.dumps({"sink": sink, "keys": list(keys)}, sort_keys=True, separators=(",", ":"))
+
+    def _insert(conn: sqlite3.Connection) -> int:
+        cur = conn.execute(
+            "INSERT INTO events(ts, task_id, attempt_id, conversation_id, type, payload_json)"
+            " VALUES (?,?,?,?,?,?)",
+            (now_ms, task_id, attempt_id, conversation_id, EVENT_CREDENTIAL_LEAK_BLOCKED, body),
+        )
+        return int(cur.lastrowid)
+
+    return store.run(_insert, deadline)
 
 
 def transition_task(
