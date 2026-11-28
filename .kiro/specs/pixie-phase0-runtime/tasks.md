@@ -86,8 +86,8 @@ Tasks marked **SPIKE-DEPENDENT** rely on the outcome of the spike (D2 interface,
     - Operator reminder (design amendment batch): when this task is finished, and before task 4 starts, tell the Operator about the pending design amendment batch. The batch is applied only at the Operator's request, never by the implementing agent. Contents: (a) `SandboxSpec` gains `read_roots` and uses named permission profiles (design lines 400 and 717); (b) design line 25 and the "Instruction isolation" section: a working directory outside a repository does not avoid inherited ancestor `AGENTS.md`, so isolation relies on `project_doc_max_bytes=0` plus `explicit` injection; (c) J-16 and the setup prerequisite check ("Python 3.12 or newer") change to the pinned `>=3.14.4,<3.15`; (d) if this task shows that an approval wait and a working interrupt cannot coexist, Requirement 8.15, D25 and the `answer_approval` model also need the Operator's decision. The cron overlap rule is not part of the batch: it already matches design line 513 and Property 6.
     - _Requirements: 1.4, 1.5, 8.3, 8.4, 8.15; Decisions: D2, D25_
 
-- [ ] 4. Project foundation, configuration and Store
-  - [ ] 4.1 Create the project skeleton
+- [x] 4. Project foundation, configuration and Store
+  - [x] 4.1 Create the project skeleton
     - Create `pyproject.toml` (`requires-python >=3.14.4,<3.15`, script entry `pixie`, `dev` dependency group with pytest, pytest-asyncio, hypothesis), `uv.lock` via `uv lock`, package `src/pixie_runtime/`, `tests/{unit,property,integration,smoke}/`, a `Clock` interface, SPDX headers, and a documented single test command (`make test` wrapping `uv run pytest tests/unit tests/property tests/integration`).
     - Add `.gitignore` entries excluding an in-repo Runtime_Home (`.pixie-dev/`) and keep audio, transcription and visualizer dependencies out of the manifest.
     - Dependencies are added with exact pins via uv.
@@ -95,34 +95,34 @@ Tasks marked **SPIKE-DEPENDENT** rely on the outcome of the spike (D2 interface,
     - Operator decision (Python pin): `requires-python = ">=3.14.4,<3.15"` with `.python-version` 3.14.4. Task 2.1 recorded 3.14.4 (system `/usr/bin/python3.14`; uv can only download 3.14.10); the 3.12 fallback was not triggered.
     - (The `requires-python` text above now already says `>=3.14.4,<3.15`.) Add a check (script or documented command, recorded in the dev log) of how uv chooses between the system `python3.14` and a downloaded interpreter, so the project environment does not silently use a different interpreter than the one the spike validated (3.14.4).
     - _Requirements: 15.4, 16.13, 19.1, 20.6; Decisions: D31_
-  - [ ] 4.2 Implement configuration and paths
+  - [x] 4.2 Implement configuration and paths
     - Implement `config.py` and `paths.py`: Runtime_Home resolution (`PIXIE_HOME`, default `~/.pixie`), TOML load with unknown-key and range rejection naming the key, single authoritative Vault path entry, model and reasoning effort unset by default with no hardcoded model, secrets file loader, and `config/pixie.example.toml` with placeholders and commented model keys.
     - The `codex.interface` key is set from the spike report (**SPIKE-DEPENDENT**, D2; no degradation, value only).
     - _Requirements: 2.11, 3.15, 9.11, 15.1, 15.3, 15.6_
-  - [ ] 4.3 Implement the Store schema and DB thread
+  - [x] 4.3 Implement the Store schema and DB thread
     - Migration `0001` with all tables in the design (conversations, messages, turns, tasks, schedules, occurrences, schedule_proposals, attempts, attempt_turns, events, cancellation_requests, approvals, preauthorizations, results, deliveries, schema_migrations, runtime_state), constraints, indexes, the one-active-attempt partial unique index, terminal-state and append-only triggers.
     - Single dedicated DB thread, WAL, `synchronous=FULL`, `foreign_keys=ON`, commit deadline with rollback, Store located under the Runtime_Home.
     - _Requirements: 4.1, 4.4, 4.5, 4.7, 5.2, 7.1, 7.11, 8.1, 12.7_
-  - [ ] 4.4 Implement migrate and startup schema checks
+  - [x] 4.4 Implement migrate and startup schema checks
     - `migrate.py`: show pending migrations, verified SQLite backup under the Runtime_Home, each migration in its own transaction, rollback and error naming the failed version and backup on failure.
     - Startup check: initialize a missing Store automatically, refuse with exit 78 on pending migration (naming `pixie migrate`) or newer schema (reporting both versions) without modifying the Store.
     - _Requirements: 4.2, 4.3, 4.8, 9.5; Decisions: D26_
-  - [ ] 4.5 Implement the lifecycle table and transitions
+  - [x] 4.5 Implement the lifecycle table and transitions
     - `lifecycle.py` as the single transition table of 5.13, repository functions committing State change and Event in one transaction, `INVALID_STATE` and `TERMINAL` errors with no Event on rejection.
     - _Requirements: 4.4, 4.6, 5.1, 5.2, 5.13_
-  - [ ]* 4.6 Write property test for lifecycle closure
+  - [x] 4.6 Write property test for lifecycle closure
     - **Property 1: Lifecycle closure**
     - **Validates: Requirements 4.6, 5.1, 5.2, 5.13**
-  - [ ]* 4.7 Write property test for transition atomicity
+  - [x] 4.7 Write property test for transition atomicity
     - **Property 2: Transition atomicity**
     - **Validates: Requirements 4.4**
-  - [ ]* 4.8 Write property test for Store round trip and crash durability
+  - [x] 4.8 Write property test for Store round trip and crash durability
     - **Property 3: Store round trip and crash durability**
     - **Validates: Requirements 4.1, 4.5, 6.7, 14.6**
-  - [ ]* 4.9 Write property test for migration safety
+  - [x] 4.9 Write property test for migration safety
     - **Property 4: Migration safety**
     - **Validates: Requirements 4.2, 4.3, 4.8**
-  - [ ]* 4.10 Write tests for configuration validation and passthrough
+  - [x] 4.10 Write tests for configuration validation and passthrough
     - **Property 24: Configuration validation and passthrough**
     - Unknown key, out-of-range value and unsupported model are rejected naming the key; unset model and effort produce an execution request with no override (checked against the worker request builder once it exists); static check that no model identifier appears in the source.
     - **Validates: Requirements 2.11**

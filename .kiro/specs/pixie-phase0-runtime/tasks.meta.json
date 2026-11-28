@@ -1,5 +1,14 @@
 {
-  "pbtResults": {},
+  "pbtResults": {
+    "4.6 Write property test for lifecycle closure": {
+      "status": "passed",
+      "lastRunTimestamp": 1795880223096
+    },
+    "4.7 Write property test for transition atomicity": {
+      "status": "passed",
+      "lastRunTimestamp": 1795880471038
+    }
+  },
   "executionHistory": {
     "1.1 Create the spike harness and run one bounded task per candidate interface": [
       {
@@ -179,6 +188,133 @@
         "executionId": "6d9acb48-0d12-43e5-a218-22feb60a290a",
         "chatSessionId": "sess_42f19963-e05b-4c8c-9e40-c4ee8727a11a",
         "timestamp": 1795263797537
+      }
+    ],
+    "4.1 Create the project skeleton": [
+      {
+        "executionId": "02a2bdc5-018c-448c-86fb-613fca33245f",
+        "chatSessionId": "sess_a57386d5-c29f-4974-b565-40e1178785e3",
+        "timestamp": 1795877027699
+      },
+      {
+        "executionId": "02a2bdc5-018c-448c-86fb-613fca33245f",
+        "chatSessionId": "sess_a57386d5-c29f-4974-b565-40e1178785e3",
+        "timestamp": 1795877410207
+      }
+    ],
+    "4.2 Implement configuration and paths": [
+      {
+        "executionId": "3e33d56c-2dda-432c-9f6e-13479808f7e9",
+        "chatSessionId": "sess_5f382120-23fc-4415-885e-fddec952b3ea",
+        "timestamp": 1795877897310
+      },
+      {
+        "executionId": "3e33d56c-2dda-432c-9f6e-13479808f7e9",
+        "chatSessionId": "sess_5f382120-23fc-4415-885e-fddec952b3ea",
+        "timestamp": 1795878138746
+      }
+    ],
+    "4.3 Implement the Store schema and DB thread": [
+      {
+        "executionId": "5bbf9da6-6f5c-4abc-ae65-92dca75d155b",
+        "chatSessionId": "sess_3fbd29ef-484b-417a-b284-7fe820256467",
+        "timestamp": 1795878519467
+      },
+      {
+        "executionId": "5bbf9da6-6f5c-4abc-ae65-92dca75d155b",
+        "chatSessionId": "sess_3fbd29ef-484b-417a-b284-7fe820256467",
+        "timestamp": 1795878630312
+      }
+    ],
+    "4.4 Implement migrate and startup schema checks": [
+      {
+        "executionId": "d67653c4-f972-4681-a15e-5b6662362b72",
+        "chatSessionId": "sess_3dae0c7f-7b98-4024-9956-336729a797bd",
+        "timestamp": 1795878806915
+      },
+      {
+        "executionId": "d67653c4-f972-4681-a15e-5b6662362b72",
+        "chatSessionId": "sess_3dae0c7f-7b98-4024-9956-336729a797bd",
+        "timestamp": 1795879534034
+      }
+    ],
+    "4.5 Implement the lifecycle table and transitions": [
+      {
+        "executionId": "de15f51e-2b66-4ef4-8a4a-490a0a0a4107",
+        "chatSessionId": "sess_75c2efeb-86b5-4586-bd57-8c93cfae6317",
+        "timestamp": 1795879766036
+      },
+      {
+        "executionId": "de15f51e-2b66-4ef4-8a4a-490a0a0a4107",
+        "chatSessionId": "sess_75c2efeb-86b5-4586-bd57-8c93cfae6317",
+        "timestamp": 1795879987520
+      }
+    ],
+    "4.6 Write property test for lifecycle closure": [
+      {
+        "executionId": "cef17dae-d863-4bdd-a6bf-ad77520a5398",
+        "chatSessionId": "sess_4622c585-5e16-4b9e-9e2e-a7bc8fc92ebe",
+        "timestamp": 1795880105532
+      },
+      {
+        "executionId": "cef17dae-d863-4bdd-a6bf-ad77520a5398",
+        "chatSessionId": "sess_4622c585-5e16-4b9e-9e2e-a7bc8fc92ebe",
+        "timestamp": 1795880233319
+      }
+    ],
+    "4.7 Write property test for transition atomicity": [
+      {
+        "executionId": "cef17dae-d863-4bdd-a6bf-ad77520a5398",
+        "chatSessionId": "sess_4622c585-5e16-4b9e-9e2e-a7bc8fc92ebe",
+        "timestamp": 1795880235555
+      },
+      {
+        "executionId": "cef17dae-d863-4bdd-a6bf-ad77520a5398",
+        "chatSessionId": "sess_4622c585-5e16-4b9e-9e2e-a7bc8fc92ebe",
+        "timestamp": 1795880480001
+      }
+    ],
+    "4.8 Write property test for Store round trip and crash durability": [
+      {
+        "executionId": "cef17dae-d863-4bdd-a6bf-ad77520a5398",
+        "chatSessionId": "sess_4622c585-5e16-4b9e-9e2e-a7bc8fc92ebe",
+        "timestamp": 1795880482438
+      },
+      {
+        "executionId": "cef17dae-d863-4bdd-a6bf-ad77520a5398",
+        "chatSessionId": "sess_4622c585-5e16-4b9e-9e2e-a7bc8fc92ebe",
+        "timestamp": 1795880831530
+      }
+    ],
+    "4.9 Write property test for migration safety": [
+      {
+        "executionId": "cef17dae-d863-4bdd-a6bf-ad77520a5398",
+        "chatSessionId": "sess_4622c585-5e16-4b9e-9e2e-a7bc8fc92ebe",
+        "timestamp": 1795880833682
+      },
+      {
+        "executionId": "cef17dae-d863-4bdd-a6bf-ad77520a5398",
+        "chatSessionId": "sess_4622c585-5e16-4b9e-9e2e-a7bc8fc92ebe",
+        "timestamp": 1795881226181
+      }
+    ],
+    "4.10 Write tests for configuration validation and passthrough": [
+      {
+        "executionId": "cef17dae-d863-4bdd-a6bf-ad77520a5398",
+        "chatSessionId": "sess_4622c585-5e16-4b9e-9e2e-a7bc8fc92ebe",
+        "timestamp": 1795881228412
+      },
+      {
+        "executionId": "cef17dae-d863-4bdd-a6bf-ad77520a5398",
+        "chatSessionId": "sess_4622c585-5e16-4b9e-9e2e-a7bc8fc92ebe",
+        "timestamp": 1795881859533
+      }
+    ],
+    "4. Project foundation, configuration and Store": [
+      {
+        "executionId": "cef17dae-d863-4bdd-a6bf-ad77520a5398",
+        "chatSessionId": "sess_4622c585-5e16-4b9e-9e2e-a7bc8fc92ebe",
+        "timestamp": 1795881859616
       }
     ]
   }

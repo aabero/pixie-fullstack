@@ -1,3 +1,9 @@
 .DS_Store
 __pycache__/
 *.pyc
+
+# Pixie development Runtime_Home and virtualenv
+.pixie-dev/
+.venv/
+.pytest_cache/
+.hypothesis/

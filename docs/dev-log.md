@@ -191,3 +191,106 @@
 - Deviations from the design: none.
 - Tests: not run (documentation edit).
 - Follow-ups: the follow-up approvals spike still precedes task 5.2, not task 4.1.
+## Task 4.1 - Create the project skeleton (2026-11-28)
+
+- Status: done
+- Spec: pixie-phase0-runtime
+- Requirements: 15.4, 16.13, 19.1, 20.6; Decision D31
+- What changed: `pyproject.toml` (`requires-python >=3.14.4,<3.15`, script `pixie = pixie_runtime.cli:main`, hatchling build, dev group pytest/pytest-asyncio/hypothesis, no audio/transcription/visualizer deps), `.python-version` (3.14.4), `uv.lock`, `Makefile` (`make test`), `src/pixie_runtime/{__init__,cli,clock}.py` (`Clock` ABC, `SystemClock`; `pixie --version` stub), `tests/{unit,property,integration,smoke}/` with `tests/unit/test_skeleton.py`, `.gitignore` (`.pixie-dev/`, `.venv/`, `.pytest_cache/`, `.hypothesis/`).
+- Interpreter check: `[tool.uv]` sets `python-downloads = "never"` and `python-preference = "only-system"`, so uv cannot swap in a downloaded 3.14.10 or a managed 3.12/3.13. Verified with `uv python find` -> `/usr/bin/python3.14` (before the venv existed) and `uv run python -c 'import sys;print(sys.version, sys.executable)'` -> `3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]` at `.venv/bin/python` (its `home` in `.venv/pyvenv.cfg` is the system interpreter). Re-run these two commands after any uv upgrade or pin change.
+- Decisions: SPDX header is two lines (`SPDX-License-Identifier: AGPL-3.0-or-later`, `Copyright (c) 2026 Pixie project contributors`); the owner's exact copyright name was not specified, so the Operator should confirm it. `Clock` has `now()` (aware UTC) and `monotonic()`; the `FakeClock` lives in the test file for now. Pins are exact in `uv.lock` (pytest 9.2.0, pytest-asyncio 1.5.0, hypothesis 6.170.23); `pyproject.toml` keeps uv's `>=` lower bounds.
+- Deviations from the design: none. `pytest.ini_options` sets `asyncio_mode = "auto"`.
+- Tests: `make test` (runs `uv run pytest tests/unit tests/property tests/integration`): 3 passed.
+- Follow-ups: none. Task 4.2 not started; nothing committed.
+## Task 4.2 - Implement configuration and paths (2026-11-28)
+
+- Status: done
+- Spec: pixie-phase0-runtime
+- Requirements: 2.11, 3.15, 9.11, 15.1, 15.3, 15.6; Decision D2
+- What changed: `src/pixie_runtime/paths.py` (`resolve_home`: `PIXIE_HOME`, default `~/.pixie`; `RuntimePaths` layout per design), `src/pixie_runtime/config.py` (schema-driven `pixie.toml` validation rejecting unknown keys and out-of-range values with the dotted key in `ConfigError`; `Config.vault_path` from the single `paths.vault` entry; model and reasoning effort default to `None`; `load_secrets`/`Secrets` with value-free repr and `MissingSecretError` naming only the key), `config/pixie.example.toml` (placeholders, model keys commented), `tests/unit/test_config.py`.
+- SPIKE-DEPENDENT (D2, value only): `codex.interface` is `app_server`, not the report's section 7 `sdk`. Reason: the Operator decided after task 3.1 that the adapter uses a direct app-server JSON-RPC client (see the 3.1 follow-up entry and design line ~398). The value is one line in `config.py` (`DEFAULT_CODEX_INTERFACE`) and the example file; the Operator should confirm.
+- Decisions: extra ranges the design does not state: `lease_seconds`, `heartbeat_seconds`, `backoff_*` >= 0/1, `heartbeat < lease`, `backoff_min <= backoff_max`; `missed_policy_default` in `skip|catch_up`; `log_level` in `debug|info|warning|error`; path keys must be absolute after `~` expansion; `codex.executable` must be absolute; model and effort are only checked as non-empty strings (no hardcoded value list); a missing `pixie.toml` yields defaults; the secrets file is a flat table of strings.
+- Deviations from the design: none. Backend rejection of a model/effort at claim time (2.11) belongs to later tasks.
+- Tests: `uv run pytest tests/unit tests/property tests/integration`: 31 passed. Property 11-style tests not part of this task; optional 4.10 not done.
+- Follow-ups: none. No dependencies added; nothing committed.
+## Task 4.3 - Implement the Store schema and DB thread (2026-11-28)
+- Status: done
+- Spec: pixie-phase0-runtime
+- Requirements: 4.1, 4.4, 4.5, 4.7, 5.2, 7.1, 7.11, 8.1, 12.7
+- What changed: `src/pixie_runtime/migrations/{__init__,v0001_initial}.py` (all 17 tables, CHECKs, indexes, `one_active_attempt` partial unique index, `tasks` terminal-state trigger, `events` no-update/no-delete triggers; `Migration` with sha256 checksum), `src/pixie_runtime/store.py` (`Store.open(RuntimePaths, Clock)` creates `state/` and starts one `pixie-db` thread; WAL, `synchronous=FULL`, `foreign_keys=ON`, `busy_timeout=5000`; `submit`/`run`/`run_async` run a function in `BEGIN IMMEDIATE`; the deadline is a `Clock.monotonic()` value checked just before `COMMIT`, else `ROLLBACK` and `CommitDeadlineExceeded`; sqlite errors surface as `StoreError`), `tests/unit/test_store.py`.
+- Decisions: `Store` is a `StoreError` subclass family (`CommitDeadlineExceeded`, `StoreClosed`); `deadline_from_now()` defaults to 10 s (design 12.3). `apply_initial_schema()` is a minimal stand-in that runs migration 0001 in one transaction and records `schema_migrations` plus `runtime_state.schema_version`. Column defaults the design left open: `conversations.status` 'active', `tasks.repeatable/retries_used/max_retries` 0, NOT NULL on `tasks.timeout_s` and `request`. Terminal trigger fires only when `state` actually changes, so other updates on terminal Tasks stay allowed.
+- Deviations from the design: none. Triggers use `RAISE(ABORT)`.
+- Tests: `uv run pytest tests/unit tests/property tests/integration`: 48 passed (17 new). Deadline tests use a fake Clock, no sleeps; temp dirs via `tmp_path` and `PIXIE_HOME`.
+- Follow-ups: task 4.4 should replace `Store.apply_initial_schema` and `_split_statements` with `migrate.py` (iterate `MIGRATIONS`, backup first, one transaction per migration, compare checksums), and add the startup checks (missing Store initialized, pending or newer schema exits 78). `Store.open` currently does not check the schema version. Nothing committed; no dependencies added.
+## Task 4.4 - Implement migrate and startup schema checks (2026-11-28)
+
+- Status: done
+- Spec: pixie-phase0-runtime
+- Requirements: 4.2, 4.3, 4.8, 9.5; Decision D26
+- What changed: new `src/pixie_runtime/migrate.py` (`pending_migrations`, `backup_store`, `migrate_store`, `initialize_store`, `check_startup`, `read_schema_version`, `split_statements`; errors `PendingMigrationError` and `NewerSchemaError` with `exit_code == 78` (`EXIT_REFUSED`), `MigrationFailed` naming version and backup, `BackupError`, `ChecksumMismatch`). `store.py`: removed `apply_initial_schema` and `_split_statements`; `Store.open` now runs `check_startup` first. `tests/unit/test_store.py` fixture no longer calls `apply_initial_schema`. New `tests/unit/test_migrate.py` (14 tests).
+- Behavior: the startup check and version reads use a read-only SQLite connection, so a refused Store stays byte-identical (tested by hash). Backup goes to `backups/<UTC timestamp>/pixie.db` via the sqlite3 backup API, verified by `integrity_check` plus equal schema version; a failed verification removes the copy. Each migration runs in its own `BEGIN IMMEDIATE` transaction and also writes `runtime_state.schema_version`.
+- Decisions: a Store file with no tables counts as missing and is initialized; `migrate_store` on a missing Store initializes it with no backup; with nothing pending it takes no backup; applied-migration checksums are compared before any backup (mismatch raises `ChecksumMismatch`, exit 1); the injected migration tuple is a parameter (default `MIGRATIONS`) for tests.
+- Deviations from the design: none. Module is `migrate.py` at package top level, as task 4.1's layout and the task text say (design table lists `store/migrate.py`).
+- Tests: `uv run pytest tests/unit tests/property tests/integration`: 62 passed (14 new). Fake Clock, tmp_path and PIXIE_HOME only.
+- Follow-ups: the `pixie migrate` CLI command and Doctor wiring (not done here); the Runtime entry point must map `SchemaError.exit_code` to the process exit. Nothing committed; no dependencies added.
+## Task 4.5 - Implement the lifecycle table and transitions (2026-11-28)
+
+- Status: done
+- Spec: pixie-phase0-runtime
+- Requirements: 4.4, 4.6, 5.1, 5.2, 5.13
+- What changed: new `src/pixie_runtime/lifecycle.py` (pure: `STATES`, `TERMINAL_STATES`, the read-only `TRANSITIONS` table of 5.13, `is_allowed`, `check_transition`, errors `InvalidState` (code `INVALID_STATE`) and `TerminalState` (code `TERMINAL`), both carrying `current` and `requested`). New `src/pixie_runtime/repo.py` (`apply_transition(conn, ...)` for use inside an open Store transaction, `transition_task(store, clock, ...)` wrapper over `Store.run` with optional commit deadline, `TaskNotFound`). New `tests/unit/test_lifecycle.py` (55 tests).
+- Behavior: the check runs before any write, so a rejection writes nothing and raises. A terminal current State always gives `TERMINAL`, including same-State requests. Success updates `state`, `updated_at`, `finished_at` (terminal only), optional `error_category`/`error_message` (written only when given), and appends a `state_changed` Event with payload `{from, to, ...extra}` in the same transaction.
+- Decisions: repository functions are in `repo.py` (design component table), not `lifecycle.py`, which stays pure. Unknown target State gives `INVALID_STATE`. Missing Task gives `TaskNotFound` (`NOT_FOUND`). Error fields are not cleared on later transitions (spec silent).
+- Deviations from the design: none.
+- Tests: `uv run pytest tests/unit tests/property tests/integration`: 118 passed (56 new, all 49 pairs of the table covered, plus rollback on Event failure via a temporary trigger and on commit deadline via fake Clock).
+- Follow-ups: mapping `LifecycleError.code` to RPC errors and exit code 1 belongs to later tasks. Property tests 4.6 to 4.9 not done. Nothing committed; no dependencies added.
+## Task 4.6 - Write property test for lifecycle closure (2026-11-28)
+
+- Status: done
+- Spec: pixie-phase0-runtime
+- Requirements: 4.6, 5.1, 5.2, 5.13 (Property 1)
+- What changed: new `tests/property/test_lifecycle_closure.py`. Hypothesis (`max_examples=150`) draws sequences of up to 25 requests (the seven States plus unknown names) against a real Store with a fake Clock. A model built from an independently written 5.13 table predicts each outcome. Checks: a permitted request commits and adds exactly one Event; a rejected one raises with the right current and requested States, leaves the Task row unchanged and adds no Event; the stored State is always one of the seven and equals the model; a terminal Task rejects every State.
+- Decisions: the Store is a function-scoped fixture shared by examples (each example creates a new Task), so `function_scoped_fixture` health check is suppressed. An unknown target from a terminal Task is expected as `INVALID_STATE`, matching the 4.5 decision.
+- Deviations from the design: none.
+- Tests: `uv run pytest tests/unit tests/property tests/integration`: 120 passed. No source changes.
+- Follow-ups: none. Nothing committed.
+
+## Task 4.7 - Write property test for transition atomicity (2026-11-28)
+- Status: done
+- Spec: pixie-phase0-runtime
+- Requirements: 4.4 (Property 2)
+- What changed: new `tests/property/test_transition_atomicity.py`. Hypothesis (`max_examples=200`) draws a permitted transition (all pairs of the 5.13 table, written out independently), a failure point and optional error fields. The failure is injected through a connection wrapper that raises once before or after each of the three statements of `apply_transition` (SELECT, UPDATE, INSERT), or at commit via an already-passed commit deadline on a fake Clock. Checks: the Task row and its Events are identical to the snapshot taken before; then the same transition retried on the same Store commits both the new State and exactly one `state_changed` Event.
+- Decisions: failure injected at the connection-wrapper level, not by editing source. Store is a function-scoped fixture shared by examples (health check suppressed), as in 4.6.
+- Deviations from the design: none.
+- Tests: `uv run pytest tests/unit tests/property tests/integration`: 121 passed. No source changes.
+- Follow-ups: none. Nothing committed.
+## Task 4.8 - Write property test for Store round trip and crash durability (2026-11-28)
+
+- Status: done
+- Spec: pixie-phase0-runtime
+- Requirements: 4.1, 4.5, 6.7, 14.6 (Property 3)
+- What changed: new `tests/property/test_store_roundtrip_durability.py`. Hypothesis (`max_examples=100`) draws a plan of Conversations, Schedules, Tasks (with valid 5.13 walks), Attempts, Events, Results (with tied `created_at`), Deliveries and Approvals. A short-lived child process (the same module run with `-m`) commits it through the real Store, then starts one more transition in an open transaction and calls `os._exit` before COMMIT (or exits right after the last commit, with no close). The parent reopens the Store and checks every committed row field by field, that each Task shows exactly its committed walk (State and `state_changed` Events agree, torn transition absent), and that Results ordered `created_at DESC` match the expected newest-first sequence.
+- Decisions: crash simulated with a child process and `os._exit`, not an in-process abandon, so the WAL is genuinely not checkpointed. No Results-listing function exists yet, so the test orders with SQL `ORDER BY created_at DESC, id DESC`.
+- Deviations from the design: none.
+- Tests: `uv run pytest tests/unit tests/property tests/integration`: 122 passed (new test about 13 s). No source changes. Fake Clock, temp dirs only, no sleeps.
+- Follow-ups: when a results-listing repo function is added, point the ordering check at it. Nothing committed.
+## Task 4.9 - Write property test for migration safety (2026-11-28)
+
+- Status: done
+- Spec: pixie-phase0-runtime
+- Requirements: 4.2, 4.3, 4.8 (Property 4)
+- What changed: new `tests/property/test_migration_safety.py` with three Hypothesis tests (120, 120, 100 examples), each in its own `TemporaryDirectory` with `RuntimePaths.resolve({"PIXIE_HOME": ...})` and a fake Clock. (1) Real migration 0001 plus synthetic ones; a failure injected at a random pending version k (it runs a successful statement first, then fails): `MigrationFailed` names k and the backup, recorded version and `runtime_state` stay at the last success, earlier migrations are in ascending order, nothing from k remains, the backup file exists and holds the pre-migrate version. (2) A Store newer than or behind the supported set: `check_startup` raises with exit 78, the Store file hash is unchanged and no backup is made. (3) `Store.open` refuses a newer Store with the file unchanged.
+- Decisions: Store-bytes check compares the `pixie.db` hash only. A read-only open of a WAL Store creates `-wal`/`-shm` sidecar files, which I do not treat as modifying the Store.
+- Deviations from the design: none.
+- Tests: `uv run pytest tests/unit tests/property tests/integration`: 125 passed. No source changes.
+- Follow-ups: none. Nothing committed.
+## Task 4.10 - Write tests for configuration validation and passthrough (2026-11-28)
+
+- Status: partial
+- Spec: pixie-phase0-runtime
+- Requirements: 2.11 (Property 24)
+- What changed: new `tests/unit/test_config_validation_passthrough.py` (16 cases, example tests). Covers unknown keys, out-of-range values and invalid model or effort values (empty, blank, non-string) rejected with the key named; a rejected config leaves persisted Tasks untouched; unset model and effort stay `None` (no file, section without keys, example config); one set and one unset; example config keeps both keys commented; static scan of `src/pixie_runtime` (py, sql, toml) and the example config for model identifiers. Overlaps with a few tests already in `test_config.py`; left as is.
+- Decisions: "unsupported model" cannot be judged by config (the spec forbids a model list in source), so config rejects only empty or non-string values. Whether the backend supports a model is checked by model validation in task 8.2.
+- Deviations from the design: none. No source changes; config needed no fix.
+- Tests: `uv run pytest tests/unit tests/property tests/integration`: 141 passed, 1 skipped.
+- Follow-ups: the "no override in the execution request" check against the worker request builder is deferred. The builder does not exist yet; task 6.5 (Worker), on the adapter from task 8.1, owns it. A placeholder test skips until `pixie_runtime.worker` exists. Nothing committed.
