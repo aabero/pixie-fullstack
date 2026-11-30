@@ -11,6 +11,10 @@
     "5.4 Write property test for event mapping": {
       "status": "passed",
       "lastRunTimestamp": 1795886170172
+    },
+    "6.11 Write property test for chat-to-task registration integrity": {
+      "status": "passed",
+      "lastRunTimestamp": 1795913110897
     }
   },
   "executionHistory": {
@@ -386,6 +390,746 @@
         "executionId": "0fb76c9c-8577-46f7-89c4-b17f01dbaa83",
         "chatSessionId": "sess_149826fc-22db-4b03-a9f0-90c34567dcf9",
         "timestamp": 1795886182673
+      }
+    ],
+    "6.1 Implement Runtime process startup and shutdown": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886572018
+      },
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886580707
+      },
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886739878
+      }
+    ],
+    "6.2 Implement the RPC server, protocol and single client interface": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886572065
+      },
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886744490
+      },
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795889920516
+      }
+    ],
+    "6.3 Implement task, result and unread-result services": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886572175
+      },
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886744562
+      },
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795889921092
+      }
+    ],
+    "6.4 Implement prompt assembly and instruction isolation": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886572218
+      },
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886580773
+      },
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886740687
+      }
+    ],
+    "6.5 Implement the Worker with leases and result persistence": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886572262
+      },
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795889927824
+      },
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795912929025
+      }
+    ],
+    "6.6 Implement the conversation lane and slash commands": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886572298
+      },
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795889928589
+      },
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795912929171
+      }
+    ],
+    "6.7 Implement the Task_CLI core commands": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886572363
+      },
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795889929106
+      },
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795912929924
+      }
+    ],
+    "6.8 Implement the Chat_Client": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886572433
+      },
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795912974213
+      },
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795913343881
+      }
+    ],
+    "6.9 Wire and verify the end-to-end slice with the fake adapter": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886572494
+      },
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795913566969
+      },
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795913887601
+      }
+    ],
+    "6.10 Write property test for task creation validation": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886572541
+      },
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795889929576
+      },
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795912930872
+      }
+    ],
+    "6.11 Write property test for chat-to-task registration integrity": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886572579
+      },
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795912974471
+      },
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795913344613
+      }
+    ],
+    "6.12 Write property test for turn ordering and client detachment": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886572625
+      },
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795912974635
+      },
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795913345514
+      }
+    ],
+    "6.13 Write property test for unread results": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886572661
+      },
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795912974716
+      },
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795913346212
+      }
+    ],
+    "6.14 Write test for voice operations rejection": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886572710
+      },
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795912974799
+      },
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795913347024
+      }
+    ],
+    "6.15 Write test for instruction presence and isolation": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886572752
+      },
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795913379414
+      },
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795913563536
+      }
+    ],
+    "6.16 Write unit tests for Task_CLI and Chat_Client": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886572797
+      },
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795913567598
+      },
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795913888220
+      }
+    ],
+    "6.17 Write test for Task context minimality and thread-as-context": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886572964
+      },
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795913379499
+      },
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795913564242
+      }
+    ],
+    "7. Checkpoint - thin slice works with the fake adapter": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886573031
+      }
+    ],
+    "8.1 Implement the selected Codex adapter": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886573096
+      }
+    ],
+    "8.2 Implement authentication check, liveness, inactivity confirmation and model validation": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886573231
+      }
+    ],
+    "8.3 Implement the host-tool bridge for chat delegation": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886573296
+      }
+    ],
+    "8.4 Add bounded real Codex smoke tests": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886573352
+      }
+    ],
+    "9. Checkpoint - real adapter loop works": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886573417
+      }
+    ],
+    "10.1 Implement the Permission Planner": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886573481
+      }
+    ],
+    "10.2 Implement the Approval Service and timeout accounting": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886573544
+      }
+    ],
+    "10.3 Implement cancellation": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886573602
+      }
+    ],
+    "10.4 Implement failure handling, retry safety and resume": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886573667
+      }
+    ],
+    "10.5 Implement recovery, shutdown and watchdog": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886573727
+      }
+    ],
+    "10.6 Add the sandbox canary smoke test": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886573779
+      }
+    ],
+    "10.7 Write property test for permission planning fails closed": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886573833
+      }
+    ],
+    "10.8 Write property test for path confinement": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886573895
+      }
+    ],
+    "10.9 Write property test for approval binding": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886573947
+      }
+    ],
+    "10.10 Write property test for the single execution slot": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886574003
+      }
+    ],
+    "10.11 Write property test for timeout accounting": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886574062
+      }
+    ],
+    "10.12 Write property test for cancellation": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886574112
+      }
+    ],
+    "10.13 Write property test for recovery policy and idempotency": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886574165
+      }
+    ],
+    "10.14 Write property test for replay safety of recorded side effects": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886574216
+      }
+    ],
+    "11. Checkpoint - safety and recovery": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886574278
+      }
+    ],
+    "12.1 Implement Vault reading": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886574337
+      }
+    ],
+    "12.2 Write the Pixie identity template": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886574398
+      }
+    ],
+    "12.3 Implement the Vault writer and protected sections": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886574455
+      }
+    ],
+    "12.4 Adapt the Vault_Template_Repo (sibling repository `pixie-ai-memory-vault`)": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886574514
+      }
+    ],
+    "12.5 Wire preferences into prompt assembly": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886574577
+      }
+    ],
+    "12.6 Write property test for Vault preference extraction": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886574629
+      }
+    ],
+    "12.7 Write property test for Vault write serialization and protection": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886574679
+      }
+    ],
+    "12.8 Write the Vault template contract and installed-text checks": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886574733
+      }
+    ],
+    "13. Checkpoint - Vault and memory": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886574786
+      }
+    ],
+    "14.1 Implement the cron wrapper": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886574843
+      }
+    ],
+    "14.2 Implement the Scheduler tick and missed-run policy": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886574897
+      }
+    ],
+    "14.3 Implement schedule proposals": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886574946
+      }
+    ],
+    "14.4 Add schedule commands to the Task_CLI and Chat_Client": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886574994
+      }
+    ],
+    "14.5 Write property test for cron next-due invariants": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886575049
+      }
+    ],
+    "14.6 Write property test for occurrence idempotency": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886575113
+      }
+    ],
+    "14.7 Write property test for missed-run policies": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886575181
+      }
+    ],
+    "14.8 Write property test for the schedule proposal lifecycle": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886575244
+      }
+    ],
+    "14.9 Write test for schedule preview correctness": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886575294
+      }
+    ],
+    "15. Checkpoint - scheduling": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886575351
+      }
+    ],
+    "16.1 Implement the notifier": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886575412
+      }
+    ],
+    "16.2 Wire Delivery into the Worker": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886575460
+      }
+    ],
+    "16.3 Write property test for result-before-delivery": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886575513
+      }
+    ],
+    "16.4 Write test for notification payload bounds": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886575564
+      }
+    ],
+    "17.1 Create the systemd unit template and renderer": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886575629
+      }
+    ],
+    "17.2 Implement the Setup_Script": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886575680
+      }
+    ],
+    "17.3 Implement the Doctor_Script": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886575731
+      }
+    ],
+    "17.4 Implement update and the version manifest": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886575780
+      }
+    ],
+    "17.5 Wire the offline tools into the `pixie` entry point": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886575834
+      }
+    ],
+    "17.6 Write property test for setup idempotency and preservation": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886575896
+      }
+    ],
+    "17.7 Write property test for Doctor reporting": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886575947
+      }
+    ],
+    "17.8 Write unit tests for setup, unit file and update": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886575994
+      }
+    ],
+    "18. Checkpoint - operations tooling": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886576047
+      }
+    ],
+    "19.1 Apply legacy disposition and adapt root files": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886576106
+      }
+    ],
+    "19.2 Rewrite README, TROUBLESHOOTING and CONTRIBUTING": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886576181
+      }
+    ],
+    "19.3 Record licensing, reviewed revisions and upstream remote": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886576246
+      }
+    ],
+    "19.4 Write the operations runbook": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886576304
+      }
+    ],
+    "19.5 Write static and repository checks": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886576370
+      }
+    ],
+    "19.6 Create the verification procedure and record": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886576448
+      }
+    ],
+    "20. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795886576503
+      }
+    ],
+    "6. Thin end-to-end slice with the fake adapter": [
+      {
+        "executionId": "1458be1f-4eea-40a7-9b0c-f0aaff08cbab",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1795913888348
+      }
+    ],
+    "6.18 Pass the isolation config through the adapter request and make `repeatable` consistent": [
+      {
+        "executionId": "b90ef4fe-e847-4358-a218-368767bf2f78",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1796049820940
+      },
+      {
+        "executionId": "b90ef4fe-e847-4358-a218-368767bf2f78",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1796053593278
+      }
+    ],
+    "6.19 Apply the isolation config to chat turns": [
+      {
+        "executionId": "5d6dea95-c9c5-44b3-b1b0-53db9f250f35",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1796053848632
+      },
+      {
+        "executionId": "5d6dea95-c9c5-44b3-b1b0-53db9f250f35",
+        "chatSessionId": "sess_d49a2e38-abc8-4574-8950-a8de9bb8b718",
+        "timestamp": 1796053948393
       }
     ]
   }

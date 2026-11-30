@@ -344,3 +344,205 @@
 - Deviations from the design: none. No mapper bug found; no source changes.
 - Tests: `uv run pytest tests/unit tests/property tests/integration`: 188 passed, 1 skipped.
 - Follow-ups: none. Nothing committed.
+
+## Task 6.1 - Implement Runtime process startup and shutdown (2026-11-28)
+
+- Status: done
+- Spec: pixie-phase0-runtime
+- Requirements: 7.10, 9.2, 9.3, 9.5, 4.2
+- What changed: added `src/pixie_runtime/runtime.py` (`InstanceLock` flock on `run/runtime.lock`, `Runtime.start/serve/shutdown`, `run_runtime` returning 0, 1, 75 or 78) and `src/pixie_runtime/sdnotify.py` (`READY=1` datagram to `$NOTIFY_SOCKET`, no-op when unset). Startup order: lock, config, `Store.open` (4.4 schema check), new uuid4 `instance_id`, startup steps, `READY=1`. SIGTERM/SIGINT set `shutting_down` (`claims_allowed` false). Tests in `tests/unit/test_runtime_startup.py`.
+- Decisions: `add_startup_step` / `add_shutdown_step` hooks let 6.2, 10.x (reconciliation, attempt interruption in 10.5) plug in. Shutdown steps run only if startup completed. Other startup failures return exit 1.
+- Deviations from the design: none. Reconciliation, socket bind, Worker and Scheduler are not started here (later tasks).
+- Tests: `uv run pytest tests/unit tests/property tests/integration`: 197 passed, 1 skipped.
+- Follow-ups: `cli.py` has no `pixie runtime` entry yet; `python -m pixie_runtime.runtime` is the entry point for the unit file (17.1). Nothing committed.
+## Task 6.4 - Implement prompt assembly and instruction isolation (2026-11-28)
+
+- Status: done
+- Spec: pixie-phase0-runtime
+- Requirements: 3.2, 3.3, 3.9, 3.16, 1.12; Decision D2, Operator decision 17b-1
+- What changed: added `src/pixie_runtime/prompts.py` (fresh instruction read, `InstructionsUnavailable` with category `instructions_unavailable`, working-directory checks, first-prompt builder in design order, `prepare_execution` with `explicit`/`codex_home`/`inline` strategies, redaction via `Redactor.guard`, `ISOLATION_THREAD_CONFIG` = `project_doc_max_bytes=0`) and `tests/unit/test_prompts.py` (12 tests).
+- Decisions: spike strategy `explicit` is used as recorded; `none` or `codex_home` without a home path degrades to `inline`. Empty instructions count as unavailable. `enforce_git_check=False` exists for a development home inside the checkout (design asserts the Git rule only in production mode).
+- Deviations from the design: none.
+- Tests: `uv run pytest tests/unit tests/property tests/integration`: 209 passed, 1 skipped.
+- Follow-ups: `ExecutionRequest` has no thread-config field, so the adapter (task 8.1) must apply `prompts.ISOLATION_THREAD_CONFIG` to the thread config. The Worker (6.5) must catch `InstructionsUnavailable`, fail the Task and notify. Nothing committed.
+## Task 6.3 - Implement task, result and unread-result services (2026-11-28)
+- Status: done
+- Spec: pixie-phase0-runtime
+- Requirements: 8.1, 8.10, 11.12, 12.4, 12.7, 13.4, 14.6
+- What changed: added `src/pixie_runtime/tasks.py` (`TaskService.create/get/list/resume`, `TaskDefaults.from_config`, `InvalidArgument{field}`, `NotFound`) and `src/pixie_runtime/results.py` (`ResultService.list/get/mark_read/unread_count`, `write_result_file`, `insert_result` for the Worker). Tests in `tests/unit/test_task_result_services.py` (17 cases). Plain classes over the Store; the 6.2 registry can call them directly.
+- Decisions: create validates before any write and inserts the Task, its Results_Location and a `task_created` Event in one transaction. `project_dir` is stored as its realpath and must be an existing directory. `kind=chat` requires a Conversation and a root in `projects.allowed_roots` (J-14). `resume` allows only `blocked` to `queued` (terminal gives `TERMINAL`). `mark_read` is idempotent and keeps the first `read_at`; `get` and `list` never mark read. Results carry their Delivery rows. `result.md` is written atomically, 0600, cut at 10 MB. Results_Location directory is created by `write_result_file`, not at task creation.
+- Deviations from the design: none.
+- Tests: `uv run pytest tests/unit tests/property tests/integration`: 226 passed, 1 skipped. Properties 27 and 29 are separate optional tasks, not written here.
+- Follow-ups: `resume` does not yet check the `retry_review` Approval (5.15); add with the approvals service. `tasks.get` returns the Task row only; attempts and events for `tasks show` come with later tasks. Nothing committed.
+
+## Task 6.2 - Implement the RPC server, protocol and single client interface (2026-11-28)
+
+- Status: done
+- Spec: pixie-phase0-runtime
+- Requirements: 10.1, 10.2, 10.5, 12.3, 20.1, 20.2, 20.3, 20.4, 20.7
+- What changed: added `src/pixie_runtime/protocol.py` (NDJSON framing, error codes, constants), `src/pixie_runtime/server.py` (`RpcServer` on `run/runtime.sock`, dir 0700 / socket 0600, `SO_PEERCRED` abort for a foreign uid before reading, `hello{client_type, protocol}` required first, method registry `register(name, handler, mutating=)`, `events.subscribe/unsubscribe` and `publish` push, voice/audio/transcription/speech prefix rejection, 10 s commit deadline in `RequestContext.deadline`, output redaction, `runtime.status`, `attach(runtime)`), and `src/pixie_runtime/client.py` (`RuntimeClient`, `call_once`, `RuntimeUnavailable` within 5 s). `runtime.py`: async startup/shutdown step hooks, `rpc_server` attribute, `run_runtime` attaches the server. Tests: `tests/unit/test_rpc.py`, `tests/integration/test_rpc_runtime.py`.
+- Decisions: `client_type` also accepts `doctor` (read-only Doctor_Script client). Unknown methods return `UNSUPPORTED_OPERATION` with `reason=unknown_method`. Unexpected handler exceptions return `INTERNAL_ERROR` (type name only), not in the design list. Mutating handlers that exceed 10 s, or raise `CommitDeadlineExceeded`, return `NOT_REGISTERED`; other Store errors give `STORE_ERROR`. Requests on one connection run concurrently; a disconnect does not cancel in-flight handlers (10.4). Socket bound before READY=1; accepting starts in `serve`.
+- Deviations from the design: none beyond the `INTERNAL_ERROR` code and `doctor` client type above.
+- Tests: `uv run pytest tests/unit tests/property tests/integration`: 254 passed, 1 skipped. Property 31 (task 6.14) not written here.
+- Follow-ups: 6.3/6.6 services register via `runtime.rpc_server.register(...)` and must pass `ctx.deadline` to `Store.run_async`. `runtime.auth_status` comes with the adapter auth work. `runtime.status` reports the supported schema version (equal to the Store version once startup passed). Nothing committed.
+
+## Task 6.10 - Write property test for task creation validation (2026-11-28)
+
+- Status: done
+- Spec: pixie-phase0-runtime
+- Requirements: 8.1 (Property 27)
+- What changed: added `tests/property/test_task_creation_validation.py` (Hypothesis, 100 examples, tagged Property 27). It calls `TaskService.create` with project_dir and/or profile set to None or "" and checks that `InvalidArgument` names the missing field and that no `tasks` row exists afterwards.
+- Decisions: when both values are missing, either field name is accepted (the service reports project_dir first). Each example uses its own temp dir, Store and fixed Clock.
+- Deviations from the design: none. No change to `tasks.py` was needed.
+- Tests: `uv run pytest tests/property`: 13 passed.
+- Follow-ups: none
+
+## Task 6.7 - Implement the Task_CLI core commands (2026-11-28)
+
+- Status: done
+- Spec: pixie-phase0-runtime
+- Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 13.8, 13.10, 10.3, 10.5
+- What changed: `src/pixie_runtime/cli.py` now has `status`, `tasks list|show|submit`, `results latest|list|show` and `approvals list`, all through `RuntimeClient`. Exit codes 0, 1 (not found, malformed args, Runtime errors), 69 (Runtime unavailable). Empty lists print `no records`. New `src/pixie_runtime/rpc_tasks.py` registers `tasks.list|get|submit` (submit mutating, passes `ctx.deadline`), `results.list|get`, `approvals.list` and maps domain errors to protocol codes. `runtime.py` `run_runtime` calls `attach_task_methods` (3 lines). Tests: `tests/integration/test_task_cli.py`.
+- Decisions: `tasks submit` fills `project_dir` from `projects.default` when omitted; `--profile` is required (no default invented). `tasks.get` returns the Task plus attempts, last 50 events, pending approval count and the Result. `approvals.list` is a read-only query of the existing `approvals` table (pending by default); no approvals service was added. `pixie status` combines `runtime.status` and the pending approval count; worker state, stall reason, auth gate and model fields wait for the services that own them. Argument errors exit 1 (not argparse's 2).
+- Deviations from the design: `status` shows fewer fields than the design list (above). `tasks cancel|resume` and other commands belong to later tasks.
+- Tests: `uv run pytest tests/unit tests/property tests/integration`: 259 passed, 1 skipped.
+- Follow-ups: 6.16 validates the 1,000-Task read under 2 s. Nothing committed.
+
+## Task 6.5 - Implement the Worker with leases and result persistence (2026-11-28)
+
+- Status: done
+- Spec: pixie-phase0-runtime
+- Requirements: 2.5, 2.6, 2.9, 7.1, 7.2, 7.9, 14.1, 14.2, 2.11
+- What changed: added `src/pixie_runtime/leases.py` (claim in one transaction with 60 s lease and model/effort, `extend_lease`, `record_refs` write-ahead mapping, `end_attempt`, gates `auth_required` and `fault`, `retry_safety`, `create_retry_review`) and `src/pixie_runtime/worker.py` (`Worker`, `plan_sandbox` stand-in, `attach_worker` using `add_async_startup_step` and `add_async_shutdown_step`, `claims_allowed` bound to the Runtime). Tests in `tests/unit/test_worker.py` (16 cases, fake adapter, injected Clock and sleeper).
+- Decisions: Attempt repeatability is derived from the design (no preauthorisation, known profile, no `external_action_begin`); the stored `tasks.repeatable` flag (default 0 in `TaskService.create`) is ignored, otherwise every network failure would go to review. `message_delta` is published but not stored. A leak found in a prompt fails the Task as `policy_violation`. `permission_unenforceable` and `instructions_unavailable` go through `running` (queued cannot reach `blocked`/`failed`), with no backend submit. Failed finishes also get a Result row. Network backoff (2, 4, 8 ... up to 60 s) is held in memory per Task. Adapter errors classify by an optional `category` attribute on the exception.
+- Deviations from the design: none. Network failure follows the Operator ruling: re-queue if retry-safe and retries remain, `blocked` with `retry_review` when an external action is recorded, else `failed` (`network`) after max retries.
+- Tests: `uv run pytest tests/unit tests/property tests/integration`: 16 worker tests pass; at the last run 3 failures remained in `tests/integration/test_conversations_rpc.py` (task 6.6 files, in progress, not touched).
+- Follow-ups: `run_runtime` does not call `attach_worker` yet (no real adapter until 8.1). `retry_safety` lives in `leases.py`; 10.x may move it to `recovery.py`. Not covered here: Approval Service, timeout accounting, cancellation, watchdog, recovery. A graceful stop leaves the live Attempt for 10.5. `plan_sandbox` should be replaced by `permissions.py`. The Notifier is a callback (`notify`) until `notifications.py` exists. Nothing committed.
+## Task 6.6 - Implement the conversation lane and slash commands (2026-11-28)
+
+- Status: done
+- Spec: pixie-phase0-runtime
+- Requirements: 3.9, 10.6, 11.1, 11.3, 11.4, 11.5, 11.6, 11.7, 11.8, 11.10, 12.1, 12.2, 12.3, 12.4, 12.7, 12.8
+- What changed: new `src/pixie_runtime/conversations.py` (`ConversationService`, `parse_slash`, `register_conversation_methods`, `attach_conversations`, `excerpts_from_context`) registering `conversations.create|list|get|latest_resumable|resume|messages|send_turn|cancel_turn|create_task|command`; `runtime.py` `run_runtime` gets 3 lines calling `attach_conversations`. Lane: per-Conversation FIFO, global slots from `chat.max_concurrent_turns`, `queued`/`position` in the `send_turn` reply plus `turn_queued` push events, `message_delta` streaming, partial replies stored as `partial` (checkpointed at most once per Clock second), thread resume else last N messages with a `context_fallback` event and `context_warning` push, cancel touches only the turn, restart recovery marks unfinished turns `failed(interrupted)`. `delegate` builds the Task context (request, message ids, excerpt snapshot; default delegating message plus six before) and builds "Accepted T-n" only after the Store returned the committed Task. Slash: `/new /resume /task /tasks /status /results /quit` (`register_command` lets later tasks add the rest). Tests: `tests/unit/test_conversations.py` (25), `tests/integration/test_conversations_rpc.py` (3).
+- Decisions: chat turns run read-only with approval policy `never`; any approval request is declined and logged as `chat_approval_declined`. `/task` defaults to profile `read-only`. Default selection uses user and assistant messages only (system and task_update entries skipped). `context_json` also carries an `excerpts` snapshot so the Worker needs no Conversation lookup. For `/task` the request is stored as the delegating user message in its own transaction before the Task transaction, so a rejected Task leaves that message but no Task and no confirmation. If thread resume fails at submit, one retry without resume uses the seeded fallback. Chat turns get instructions explicitly when the backend strategy is `explicit`, else inline on a new thread only. The conversation scratch dir is `<home>/conversations/C-<id>`. No host tools are passed to chat turns yet.
+- Deviations from the design: none. Host tools (`create_task` etc., hosttools.py) are not part of this task; `delegate` is the structured operation they will call.
+- Tests: `uv run pytest tests/unit tests/property tests/integration`: 303 passed, 1 skipped.
+- Follow-ups: no real adapter is attached to the Runtime yet, so `conversations.send_turn` answers UNSUPPORTED_OPERATION until something sets `runtime.adapter` (or `attach_conversations(runtime, adapter)` is used). `RpcServer.methods` raises TypeError (`frozenset | dict` with `_BUILTIN`) in `server.py`; not touched here. `/schedule /confirm /proposals /discard /approve /deny /cancel` are left to their tasks via `register_command`. Nothing committed.
+
+## Task 6.13 - Write property test for unread results (2026-11-28)
+
+- Status: done
+- Spec: pixie-phase0-runtime
+- Requirements: 11.12 (Property 29: Unread results)
+- What changed: added `tests/property/test_unread_results.py`. Hypothesis (100 examples) runs random sequences of add Result, `get` by id and by task, `list`, `list(unread_only)` and `mark_read` against `ResultService`, with a fresh temp dir, Store and injected tick Clock per example. After each step it checks that `unread_count` equals the Results not explicitly marked read, that the unread list and per-Result `read` flag match the model, and that only `mark_read` changes read state.
+- Decisions: none. The test adds Results through `TaskService.create` and `insert_result`.
+- Deviations from the design: none. No source changes.
+- Tests: `uv run pytest tests/property`: 17 passed.
+- Follow-ups: none
+
+## Task 6.11 - Write property test for chat-to-task registration integrity (2026-11-28)
+
+- Status: done
+- Spec: pixie-phase0-runtime
+- Requirements: 12.1, 12.2, 12.3, 12.4, 12.6, 12.7, 12.8, 13.4 (Property 16)
+- What changed: added `tests/property/test_chat_task_registration.py`. Hypothesis (100 examples) drives sequences of intents over two Conversations with `ConversationService` and the fake adapter: valid `delegate`, `/task`, empty/bad-dir/bad-profile requests, ambiguous chat text, an unregistered `/schedule` command and a model reply claiming "Accepted T-999", each optionally with a commit failure injected through a `TaskService` subclass. Checks that acceptance messages and `task_accepted` events match committed Task ids exactly, every Task has one valid originating Conversation, failures and invalid or ambiguous intents add no Task, and no Schedule or proposal rows ever exist.
+- Decisions: the commit failure is injected before the write (nothing partial); `/schedule` is not registered yet, so ambiguous scheduling is covered by that rejected command and by plain chat text, both creating no Schedule.
+- Deviations from the design: none. No source changes.
+- Tests: `uv run pytest tests/property`: 17 passed.
+- Follow-ups: once `/schedule` exists (Schedule_Proposal tasks), extend the test with ambiguous scheduling input against the real command. The 10 s "late commit" timeout is not simulated here.
+
+## Task 6.14 - Write property test for voice operations rejected without side effects (2026-11-28)
+
+- Status: done
+- Spec: pixie-phase0-runtime
+- Requirements: 20.7 (Property 31)
+- What changed: added `tests/property/test_voice_rejection_property.py`. Hypothesis (100 examples) starts a real `RpcServer` on a Unix socket in a temp dir and sends methods in the `voice`, `audio`, `transcription` and `speech` namespaces (case variants, leading space, bare namespace, arbitrary suffixes and JSON params) through `RuntimeClient`. Each must fail with `UNSUPPORTED_OPERATION`. A full SQL dump of a seeded Store, the server's method registry and a temp Vault directory are unchanged afterwards. An example test checks that voice-namespace methods cannot be registered.
+- Decisions: Scheduler state is not separately checked (no scheduler exists yet); it lives in the Store dump. Uses a fixed Clock and no sleeps.
+- Deviations from the design: none. No source changes.
+- Tests: `uv run pytest tests/property`: 17 passed.
+- Follow-ups: `RpcServer.methods` (server.py) computes `frozenset | dict` and should raise TypeError; not touched here and not used by this test.
+
+## Task 6.12 - Write property test for turn ordering and client detachment (2026-11-28)
+
+- Status: done
+- Spec: pixie-phase0-runtime
+- Requirements: 10.4, 11.8, 13.3, 20.4 (Property 28)
+- What changed: added `tests/property/test_conversation_turn_ordering.py`. Test 1 (100 examples) sends turns in random order across three Conversations with `ConversationService`, the fake adapter, and 1 to 3 concurrent turns. It checks that turns of one Conversation start in arrival order, that each finishes before the next starts, that the concurrency bound holds, and that stored `seq` matches arrival. Test 2 (100 examples) runs a real Runtime and RPC server with two clients. Both clients get identical `tasks.*` and `conversations.*` answers. Client A then disconnects at a random point, sometimes with a `tasks.submit` or `conversations.send_turn` still in flight. Accepted Tasks keep State, request and recorded events, and accepted turns complete.
+- Decisions: queries are compared after turns settle, because turns legitimately advance between two queries. Settling uses loop yields and the service's private `_running`/`_waiting`, and the server's `_tasks` as a barrier; no real sleeps.
+- Deviations from the design: none. No source changes.
+- Tests: `uv run pytest tests/property`: 19 passed.
+- Follow-ups: none
+## Task 6.8 - Implement the Chat_Client (2026-11-28)
+
+- Status: done
+- Spec: pixie-phase0-runtime
+- Requirements: 11.1, 11.2, 11.3, 11.4, 11.7, 11.9, 11.10, 11.11, 11.12
+- What changed: new `src/pixie_runtime/chat.py` (`ChatSession` logic, `ChatUI` protocol, `PromptToolkitUI`, `run_chat`, `main`); `pixie chat` subcommand in `cli.py` (2 small additive edits); `prompt-toolkit==3.0.53` added with `uv add` (lock updated); `results.mark_read` RPC added to `rpc_tasks.py` (mutating); `server.py` `RpcServer.methods` fixed (`frozenset(_BUILTIN)`, the known frozenset | dict TypeError). Tests: `tests/unit/test_chat.py`, `tests/integration/test_chat_client.py`.
+- Decisions: V-2 prompt_toolkit used via `PromptSession.prompt_async` inside `patch_stdout`. Unreachable Runtime exits 69; no tty exits 1. Added client-side `/result <task id>` (shows, then marks read) and `/stop` (calls `conversations.cancel_turn`); `/results` only lists. Resume offer defaults to no. Task updates are rendered from `task.event` (Worker) and `task_update` push events; `message_delta` kinds are skipped.
+- Deviations from the design: none. `results.mark_read` had no RPC, so one was added (12 needs "read only after viewing").
+- Tests: `uv run pytest tests/unit tests/property tests/integration`: 316 passed, 1 skipped. The real-terminal check was not run (Operator's).
+- Follow-ups: nothing publishes Task state-change events yet besides the Worker's `task.event`; `/approve`, `/deny`, `/cancel` come from later tasks (the Runtime answers an unknown-command error until then). Operator reminder: run `V2_LOG=/tmp/v2-pt.log uv run python pt_client.py` in `spikes/v2-prompt-toolkit` in a real terminal. Nothing committed.
+## Task 6.15 - Write test for instruction presence and isolation (2026-11-28)
+
+- Status: done
+- Spec: pixie-phase0-runtime
+- Requirements: 3.2, 3.16 (Property 25)
+- What changed: added `tests/property/test_instruction_isolation.py` (3 Hypothesis tests, 100 examples each). (1) `prepare_execution` under `explicit`/`codex_home`/`inline` with a fake repo checkout (`.git`, `AGENTS.md`, `CLAUDE.md` canaries) and a Project_Directory holding an `AGENTS.md` canary: instructions delivered by the strategy and before the Task request, `project_doc_max_bytes=0` in `thread_config`, no canary text, cwd outside repo, Git work tree and Project_Directory. (2) Unsafe working directories (repo, project, outside the home, Git work tree) raise `UnsafeWorkingDirectory`. (3) The Worker with the fake adapter and the default config (git check on): the `ExecutionRequest` carries the instructions per strategy and a safe cwd.
+- Decisions: temp dirs per example via `tempfile`; the Worker test drives `asyncio.run` inside the Hypothesis test; instruction text uses plain words so the Redactor never fires.
+- Deviations from the design: none. No source changes.
+- Tests: `uv run pytest tests/property`: 23 passed.
+- Follow-ups: `ExecutionRequest` has no field for `thread_config`, so the Worker path cannot show `project_doc_max_bytes=0` reaching the adapter. The test checks it at `prepare_execution`. The real Codex adapter task must apply `ISOLATION_THREAD_CONFIG` itself or `ExecutionRequest` needs a field; not changed here.
+
+## Task 6.17 - Write test for Task context minimality and thread-as-context (2026-11-28)
+
+- Status: done
+- Spec: pixie-phase0-runtime
+- Requirements: 2.10, 3.9 (Property 26)
+- What changed: added `tests/property/test_task_context_minimality.py` (1 Hypothesis test, 100 examples). It drives a chat turn, adds random user/assistant/system/empty messages, then delegates with the default selection or explicit `message_ids`. It checks the stored Task context holds only `request`, `message_ids`, `excerpts`, and that the selection is the delegating message plus six before it (user/assistant, non-empty) or the chosen ids. It runs the Worker with the fake adapter: no `resume_thread_ref`, a new thread distinct from the chat thread, and only selected message texts in the prompt. A later chat turn is submitted with `resume_thread_ref` equal to the stored chat thread and a prompt of the new text only.
+- Decisions: tests use unique fixed-width tokens as message text; no source changes.
+- Deviations from the design: none.
+- Tests: `uv run pytest tests/property`: 23 passed.
+- Follow-ups: the second clause of Property 26 (restored thread, external action counted done only with a recorded Event or verification result) is recovery logic and is not covered here. The Worker has no resume path yet (`resumes` in `claim_next` is unused and `resume_thread_ref` is never set), so "thread reference used on resume" is tested for the chat lane only.
+## Task 6.16 - Write unit tests for Task_CLI and Chat_Client (2026-11-28)
+
+- Status: done
+- Spec: pixie-phase0-runtime
+- Requirements: 11.1, 11.2, 11.9, 11.10, 11.11, 13.1, 13.5, 13.6, 13.8
+- What changed: added `tests/unit/test_cli_chat_requirements.py` (27 tests): 5 s default connect limit, silent-peer and refused-socket unreachable errors (exit 69, no Conversation), Conversation id shown first, queued indicator (position, unknown position, cleared on start), `/status` while a reply streams, delta rendering, resume offer accept/decline, Task update rendering, 1,000-Task read under 2 s through CLI/RPC, submit exit codes, malformed/failed commands leave the Store unchanged, empty list, unknown id.
+- Decisions: `StubClient` replaces `RuntimeClient` for ChatSession logic tests; CLI tests use a real Runtime on a tmp dir. The only real waits are two 0.1 s connect timeouts and the 1,000-Task wall-clock bound. Cancel, approve/deny and resume mutation commands do not exist yet, so only `tasks submit` exit codes are covered.
+- Deviations from the design: none. Source fix in `src/pixie_runtime/chat.py` `_queued`: with an unknown position (None) the dedupe check matched the empty default and suppressed the waiting indicator, violating 11.10. It now shows `[waiting]`.
+- Tests: `uv run pytest tests/unit tests/property tests/integration`: 347 passed, 1 skipped, 1 failed. The failure is `tests/integration/test_end_to_end_slice.py::test_chat_task_survives_disconnect_and_result_is_read_in_a_new_session` (task 6.9, in progress by another agent). The new file passes alone.
+- Follow-ups: none for 6.16.
+
+## Task 6.9 - Wire and verify the end-to-end slice with the fake adapter (2026-11-28)
+
+- Status: done
+- Spec: pixie-phase0-runtime
+- Requirements: 10.4, 12.2, 13.3, 19.5
+- What changed: `src/pixie_runtime/runtime.py` gains `attach_adapter(runtime, adapter, **worker_kwargs)` (conversation lane plus `attach_worker`) and an optional `adapter_factory` parameter on `run_runtime`. The default (None) is unchanged: no adapter, no Worker. New `tests/integration/test_end_to_end_slice.py`: real RPC socket, `run_chat` with a scripted UI, `cli.main`, fake adapter, fixed Clock, tmp dirs. Flow: `/task` confirmation with T-1, client closes, Worker runs the Task, a new chat shows the unread Result, `/result`, a chat question, then `pixie tasks show 1` and `results latest`.
+- Decisions: the Worker idle sleeper is injected as a 5 ms yield (no 1 s poll). `enforce_git_check=False` for the temp project. The same fake adapter serves chat turns and the Worker.
+- Deviations from the design: none.
+- Tests: `uv run pytest tests/unit tests/property tests/integration`: 348 passed, 1 skipped.
+- Follow-ups: task 8.1 supplies the real adapter factory for `run_runtime`. `run_runtime` itself is not run in the test (it needs the main thread for signals); the test uses `attach_adapter`, which `run_runtime` calls. Nothing publishes a wake on submit, so the Worker starts a new Task on its poll interval (1 s in production). Nothing committed.
+## Task 6.18 - Thread config on ExecutionRequest and derived tasks.repeatable (2026-11-30)
+
+- Status: done
+- Spec: pixie-phase0-runtime
+- Requirements: 3.16, 1.12, 7.5, 7.6; decision 17b-1
+- What changed: `ExecutionRequest.thread_config` (default empty) in `src/pixie_runtime/adapter/base.py`, with a docstring saying a real adapter must apply every entry and fail the execution if it cannot (task 8.1 consumes it). `worker.py` fills it from `prepared.thread_config`. `TaskService.create` in `tasks.py` now sets `tasks.repeatable` from `leases.task_is_repeatable`; `repeatable` is `bool | None`, and an explicit False can only narrow the derived value. Migration v0001 untouched.
+- Tests: `tests/unit/test_worker.py` adds a Task/Attempt `repeatable` agreement test (read-only, workspace-write, global preauthorisation) and a Worker thread_config test. `tests/property/test_instruction_isolation.py` (Property 25) now asserts `thread_config` on the Worker path. The fake adapter already records whole requests, so it records the field. No existing tests needed changes.
+- Decisions: Task insert uses 0 and the same transaction updates it once the id is known, because the rule needs the Task id for task-scoped preauthorisations. The Attempt flag at claim time stays authoritative for `retry_safety`.
+- Deviations from the design: none.
+- Tests run: `uv run pytest tests/unit tests/property tests/integration`: 353 passed, 1 skipped.
+- Follow-ups: the chat path (`conversations.py` `ExecutionRequest`) does not set `thread_config`, so chat turns do not carry decision 17b-1 yet. This was out of scope for 6.18; the Operator may want it added before 8.1. Nothing committed.
+
+## Task 6.19 - Apply the isolation config to chat turns (2026-11-30)
+
+- Status: done
+- Spec: pixie-phase0-runtime
+- Requirements: 3.16, 3.2, 1.12; decision 17b-1
+- What changed: `src/pixie_runtime/conversations.py` `_request` now sets `thread_config=ISOLATION_THREAD_CONFIG`, imported from `prompts.py` (not duplicated). `tests/unit/test_conversations.py` adds an example test with the fake adapter that first and resumed chat turns carry `project_doc_max_bytes=0`. Worker path untouched.
+- Decisions: chat already delivers Agent_Instructions itself: `explicit` capability goes to `ExecutionRequest.instructions`, otherwise the text is prepended to the prompt on non-resumed turns. I kept that logic and did not route chat through `prepare_execution`, because that API needs `PromptParts` (Task request, project directory, results location, profile) and builds a Task-shaped prompt.
+- Deviations from the design: none.
+- Tests: `uv run pytest tests/unit tests/property tests/integration`: 354 passed, 1 skipped. Property 25 not extended; the example test covers the chat path.
+- Follow-ups: gap: chat does not use the `codex_home` strategy; a `codex_home` capability degrades to inline injection in chat (same as `prepare_execution` does when no codex_home is given). Chat also skips `check_working_directory` via `prepare_execution` (it calls it directly). Nothing committed.

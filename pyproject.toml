@@ -5,7 +5,9 @@ description = "Pixie Phase 0 Runtime"
 readme = "README.md"
 license = "AGPL-3.0-or-later"
 requires-python = ">=3.14.4,<3.15"
-dependencies = []
+dependencies = [
+    "prompt-toolkit==3.0.53",
+]
 
 [project.scripts]
 pixie = "pixie_runtime.cli:main"

@@ -136,6 +136,14 @@ class SandboxSpec:
 
 @dataclass(frozen=True, slots=True)
 class ExecutionRequest:
+    """One execution's inputs.
+
+    `thread_config` holds thread-level backend settings the Worker requires (today
+    `project_doc_max_bytes = 0`, decision 17b-1: no project `AGENTS.md` is read). A real adapter
+    MUST apply every entry to the backend thread (task 8.1) and MUST fail the execution, without
+    running it, if it cannot apply one. Fail closed; never ignore an entry. The default is empty.
+    """
+
     instructions: str
     prompt: str
     cwd: str
@@ -145,6 +153,7 @@ class ExecutionRequest:
     resume_thread_ref: str | None = None
     host_tools: tuple[str, ...] | None = None
     output_schema: Mapping[str, Any] | None = None
+    thread_config: Mapping[str, Any] = field(default_factory=dict)
 
 
 @dataclass(frozen=True, slots=True)
